@@ -6,7 +6,9 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.client.circuitbreaker.CircuitBreakerFactory;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -26,12 +28,15 @@ public class OllamaAiProvider implements AiProvider {
     private final WebClient webClient;
     private final AiProperties properties;
     private final String baseUrl;
+    private final CircuitBreakerFactory<?, ?> circuitBreakerFactory;
 
     public OllamaAiProvider(
             WebClient.Builder builder,
             AiProperties properties,
+            ObjectProvider<CircuitBreakerFactory<?, ?>> circuitBreakerFactory,
             @Value("${ollama.base-url:http://127.0.0.1:11434}") String baseUrl) {
         this.properties = properties;
+        this.circuitBreakerFactory = circuitBreakerFactory.getIfAvailable();
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
         this.webClient = builder.clone().baseUrl(this.baseUrl).build();
     }
@@ -60,13 +65,7 @@ public class OllamaAiProvider implements AiProvider {
                         Map.of("role", "system", "content", request.systemPrompt() == null ? "" : request.systemPrompt()),
                         Map.of("role", "user", "content", request.userPrompt() == null ? "" : request.userPrompt())));
         try {
-            Map<String, Object> res = webClient.post()
-                    .uri("/api/chat")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .bodyValue(sanitizeFormat(body, request.jsonMode()))
-                    .retrieve()
-                    .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
-                    .block(timeout);
+            Map<String, Object> res = callOllama(body, request.jsonMode(), timeout);
             String text = extractMessage(res);
             return new AiGenerateResponse(text, null, properties.getModel());
         } catch (WebClientRequestException ex) {
@@ -82,6 +81,22 @@ public class OllamaAiProvider implements AiProvider {
         } catch (Exception ex) {
             throw new AiException(AiErrorCode.AI_TIMEOUT, "AI timed out", ex);
         }
+    }
+
+    private Map<String, Object> callOllama(Map<String, Object> body, boolean jsonMode, Duration timeout) {
+        java.util.function.Supplier<Map<String, Object>> call = () -> webClient.post()
+                .uri("/api/chat")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(sanitizeFormat(body, jsonMode))
+                .retrieve()
+                .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
+                .block(timeout);
+        if (circuitBreakerFactory == null) {
+            return call.get();
+        }
+        return circuitBreakerFactory.create("ollama").run(call, ex -> {
+            throw new AiException(AiErrorCode.AI_PROVIDER_UNAVAILABLE, "Ollama circuit open or failed", ex);
+        });
     }
 
     @Override

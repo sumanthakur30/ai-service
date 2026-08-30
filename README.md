@@ -4,6 +4,13 @@ Self-hosted LLM adapter for SugamFlow. Default provider is **Ollama + qwen3:8b**
 
 Existing Doctor OPD, prescription save, billing, and tenant isolation are unchanged. AI only returns **drafts**. Nothing is saved until the doctor uses the existing **Review & Save Prescription** action.
 
+## Bring-up sequence
+
+1. `ollama serve` then `ollama pull qwen3:8b`
+2. `mvn -f D:\sugamFlow\ai-service\pom.xml spring-boot:run` (or `scripts\start-ai-local.ps1`)
+3. Restart **gateway** so `/api/v1/ai/**` is live (`GATEWAY_AI_URI=http://127.0.0.1:8102`)
+4. Doctor Today → Start Voice Prescription → Accept catalog medicines → Review & Save
+
 ## Local run
 
 1. Start Ollama and pull the model (one time, ~5GB):

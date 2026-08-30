@@ -25,7 +25,8 @@ public class PatientHistoryClient {
     public Map<String, Object> loadAuthorized(Long customerId) {
         try {
             return webClient.get()
-                    .uri(uri -> uri.path("/sales-admin/customers/{id}/clinical-summary")
+                    .uri(uri -> uri.path("/sales-admin/patients/{id}/clinical-summary")
+                            .queryParam("tenantId", com.shopmanagement.aiservice.security.RequestIdFilter.requireTenantId())
                             .build(customerId))
                     .headers(h -> h.addAll(DownstreamHeaders.fromContext()))
                     .retrieve()
