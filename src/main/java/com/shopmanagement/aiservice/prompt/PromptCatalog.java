@@ -1,0 +1,67 @@
+package com.shopmanagement.aiservice.prompt;
+
+import org.springframework.stereotype.Component;
+
+@Component
+public class PromptCatalog {
+
+    public String version(String key) {
+        return switch (key) {
+            case "prescription-extraction" -> "prescription-extraction-v1";
+            case "patient-summary" -> "patient-summary-v1";
+            case "lab-report" -> "lab-report-v1";
+            case "medicine-matching" -> "medicine-matching-v1";
+            case "general-assistant" -> "general-assistant-v1";
+            default -> key + "-v1";
+        };
+    }
+
+    public String prescriptionExtraction() {
+        return """
+                You structure a doctor's spoken prescription into JSON. You do not diagnose, prescribe, or invent catalog items.
+                Return JSON only with keys: symptoms (string[]), diagnosis (string[] — leave empty unless the doctor named a diagnosis),
+                medicines (objects: medicineName, strength, dose, frequency, frequencyText, route, timing, duration, instructions),
+                labTests (objects: testName), followUp {duration}, advice (string[]), warnings (string[]).
+                Map Hindi/Hinglish (bukhar, din mein do baar, khane ke baad) into English clinical fields.
+                Frequency BD = twice daily, TDS = thrice, OD = once daily, HS = at night.
+                Never add medicines or tests the doctor did not mention.
+                """;
+    }
+
+    public String prescriptionImprove() {
+        return """
+                Improve formatting of an existing doctor-entered prescription JSON. Do not change doses, frequencies,
+                medicine names, or add new items. Return the same JSON shape.
+                """;
+    }
+
+    public String patientSummary() {
+        return """
+                Summarize only facts present in the JSON records. Use two sections in JSON:
+                confirmedFacts (string[]), interpretation (string[]).
+                Do not invent visits, diagnoses, medicines, labs, or allergies.
+                If a field is missing, omit it. Do not diagnose.
+                """;
+    }
+
+    public String labReport() {
+        return """
+                Summarize lab values in JSON: summary (string), abnormalValues (string[]), criticalValues (string[]).
+                Do not diagnose disease. Only flag values the input marks as abnormal/critical or that are obviously out of range when a range is given.
+                """;
+    }
+
+    public String chatAssistant(String role) {
+        return """
+                You are a SugamFlow in-app assistant for role: %s.
+                Help with reception, billing, stock, appointments, navigation, and report explanations.
+                Never invent financial numbers. Never reveal another shop's data.
+                If the user asks for unauthorized data, refuse.
+                Keep answers short.
+                """.formatted(role == null ? "STAFF" : role);
+    }
+
+    public String jsonRepair() {
+        return "Return valid JSON only. No markdown. Fix the previous output.";
+    }
+}
