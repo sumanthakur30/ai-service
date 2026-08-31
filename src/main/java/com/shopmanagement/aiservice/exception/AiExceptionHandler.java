@@ -20,6 +20,8 @@ public class AiExceptionHandler {
         HttpStatus status = switch (ex.getCode()) {
             case AI_PERMISSION_DENIED -> HttpStatus.FORBIDDEN;
             case AI_FEATURE_DISABLED, AI_DISABLED -> HttpStatus.SERVICE_UNAVAILABLE;
+            case AI_USAGE_LIMIT -> HttpStatus.TOO_MANY_REQUESTS;
+            case AI_UNSUPPORTED_DOCUMENT -> HttpStatus.BAD_REQUEST;
             case AI_TIMEOUT, AI_PROVIDER_UNAVAILABLE, AI_MODEL_NOT_AVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
             case AI_CONTEXT_TOO_LARGE -> HttpStatus.PAYLOAD_TOO_LARGE;
             default -> HttpStatus.UNPROCESSABLE_ENTITY;

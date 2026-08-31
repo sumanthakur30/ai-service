@@ -63,5 +63,15 @@ Hindi/Hinglish example: `Patient ko teen din se bukhar hai, Dolo 650 din mein do
 | `AI_ALLOW_EXTERNAL_PROVIDER` | `false` |
 | `AI_ENABLED` | `true` |
 | `AI_VOICE_PRESCRIPTION` | `true` |
+| `AI_PURCHASE_BILL_OCR` | `true` |
+| `AI_PRODUCT_MATCHING` | `true` |
+| `AI_PURCHASE_BILL_OCR_MONTHLY` | `100` (ops/Super Admin; not a hard-coded plan) |
+| `AI_PURCHASE_BILL_OCR_DAILY` | `0` (0 = no daily cap) |
+
+Purchase bill analyze (business services call this; not the browser): `POST /ai/documents/purchase-bill/analyze`  
+Usage: `GET /ai/usage?feature=AI_PURCHASE_BILL_OCR`  
+Capabilities: `GET /ai/capabilities`
+
+Set `AI_SERVICE_BASE_URL=http://127.0.0.1:8102` on **stock-service** so PO upload uses ai-service. Set `PROCUREMENT_OCR_ENFORCE_SUBSCRIPTION=true` to require shop module `AI_PURCHASE_BILL_OCR`.
 
 Future providers (`OpenAiProvider`, `GeminiProvider`, `ClaudeProvider`) implement `AiProvider` and are selected with `AI_PROVIDER`. PHI is blocked on non-local providers unless `AI_ALLOW_EXTERNAL_PROVIDER=true`.

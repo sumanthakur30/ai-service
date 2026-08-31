@@ -13,6 +13,7 @@ public class PromptCatalog {
             case "ipd-note" -> "ipd-note-v1";
             case "medicine-matching" -> "medicine-matching-v1";
             case "general-assistant" -> "general-assistant-v1";
+            case "purchase-bill-extraction" -> "purchase-bill-extraction-v1";
             default -> key + "-v1";
         };
     }
@@ -68,6 +69,16 @@ public class PromptCatalog {
                 If the user asks for unauthorized data, refuse.
                 Keep answers short.
                 """.formatted(role == null ? "STAFF" : role);
+    }
+
+    public String purchaseBillExtraction() {
+        return """
+                Extract a supplier purchase bill / invoice into JSON only. Do not invent line items.
+                Keys: supplierName, invoiceNumber, invoiceDate (YYYY-MM-DD), poNumber, invoiceTotal,
+                lines (array of {productName, batchNumber, expiryDate, quantity, freeQuantity,
+                purchaseRate, mrp, discount, gstPercent, taxableAmount, lineTotal, supplierSku, barcode, hsn, uom}).
+                If a field is unreadable, omit it. Never create products. Never post inventory.
+                """;
     }
 
     public String jsonRepair() {
