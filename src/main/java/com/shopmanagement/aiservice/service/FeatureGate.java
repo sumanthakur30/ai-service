@@ -48,4 +48,22 @@ public class FeatureGate {
             throw new AiException(AiErrorCode.AI_FEATURE_DISABLED, "AI chat is disabled");
         }
     }
+
+    public void requirePurchaseBillOcr() {
+        requireEnabled();
+        if (!properties.getFeatures().isPurchaseBillOcr()) {
+            throw new AiException(
+                    AiErrorCode.AI_FEATURE_DISABLED,
+                    "AI feature is not included in your current subscription. Please upgrade your plan to use AI Purchase Bill OCR.");
+        }
+    }
+
+    public void requireProductMatching() {
+        requireEnabled();
+        if (!properties.getFeatures().isProductMatching()) {
+            throw new AiException(
+                    AiErrorCode.AI_FEATURE_DISABLED,
+                    "AI Product Matching is not included in your current subscription.");
+        }
+    }
 }
