@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.shopmanagement.aiservice.service.SummaryAiService;
+import com.shopmanagement.aiservice.service.SummaryAiService.IpdNoteRequest;
+import com.shopmanagement.aiservice.service.SummaryAiService.IpdNoteResponse;
 import com.shopmanagement.aiservice.service.SummaryAiService.LabSummaryRequest;
 import com.shopmanagement.aiservice.service.SummaryAiService.LabSummaryResponse;
 import com.shopmanagement.aiservice.service.SummaryAiService.PatientSummaryRequest;
@@ -29,5 +31,10 @@ public class SummaryAiController {
     @PostMapping("/lab-report/summary")
     public LabSummaryResponse labSummary(@RequestBody LabSummaryRequest request) {
         return service.labSummary(request);
+    }
+
+    @PostMapping("/ipd/note-draft")
+    public IpdNoteResponse ipdNote(@RequestBody IpdNoteRequest request) {
+        return service.ipdNote(request);
     }
 }

@@ -41,6 +41,14 @@ public class SummaryAiService {
         public boolean draftOnly = true;
     }
 
+    public record IpdNoteRequest(String kind, String factsText) {}
+
+    public static class IpdNoteResponse {
+        public String draft = "";
+        public String disclaimer = MedicalSafety.DISCLAIMER;
+        public boolean draftOnly = true;
+    }
+
     private final FeatureGate featureGate;
     private final AiProviderRegistry registry;
     private final AiProperties properties;
@@ -108,6 +116,40 @@ public class SummaryAiService {
             return res;
         } catch (Exception ex) {
             auditService.recordFailure("lab.summary", provider.id(), properties.getModel(), version, start, ex, "lab");
+            if (ex instanceof RuntimeException re) {
+                throw re;
+            }
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    public IpdNoteResponse ipdNote(IpdNoteRequest request) {
+        featureGate.requireSummary();
+        Instant start = Instant.now();
+        AiProvider provider = registry.requireLocalForPhi();
+        String version = prompts.version("ipd-note");
+        String kind = request.kind() == null || request.kind().isBlank() ? "ROUND" : request.kind().trim().toUpperCase();
+        if (!kind.equals("DISCHARGE") && !kind.equals("ROUND")) {
+            kind = "ROUND";
+        }
+        try {
+            String payload = objectMapper.writeValueAsString(Map.of(
+                    "kind", kind,
+                    "facts", request.factsText() == null ? "" : request.factsText()));
+            var gen = provider.generate(new AiGenerateRequest(prompts.ipdNote(), payload, true, 0.1, 800));
+            IpdNoteResponse res = jsonParser.parse(gen.text(), IpdNoteResponse.class);
+            if (res == null) {
+                res = new IpdNoteResponse();
+            }
+            if (res.draft == null) {
+                res.draft = "";
+            }
+            res.disclaimer = MedicalSafety.DISCLAIMER;
+            res.draftOnly = true;
+            auditService.record("ipd.note", provider.id(), properties.getModel(), version, start, "OK", null, null, kind);
+            return res;
+        } catch (Exception ex) {
+            auditService.recordFailure("ipd.note", provider.id(), properties.getModel(), version, start, ex, kind);
             if (ex instanceof RuntimeException re) {
                 throw re;
             }

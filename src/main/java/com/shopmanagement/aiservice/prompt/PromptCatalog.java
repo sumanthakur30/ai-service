@@ -10,6 +10,7 @@ public class PromptCatalog {
             case "prescription-extraction" -> "prescription-extraction-v1";
             case "patient-summary" -> "patient-summary-v1";
             case "lab-report" -> "lab-report-v1";
+            case "ipd-note" -> "ipd-note-v1";
             case "medicine-matching" -> "medicine-matching-v1";
             case "general-assistant" -> "general-assistant-v1";
             default -> key + "-v1";
@@ -48,6 +49,14 @@ public class PromptCatalog {
         return """
                 Summarize lab values in JSON: summary (string), abnormalValues (string[]), criticalValues (string[]).
                 Do not diagnose disease. Only flag values the input marks as abnormal/critical or that are obviously out of range when a range is given.
+                """;
+    }
+
+    public String ipdNote() {
+        return """
+                Draft a hospital inpatient note from ONLY the facts JSON. Return JSON: { "draft": string }.
+                kind=DISCHARGE means a short hospital-course / advice draft. kind=ROUND means a short ward-round note.
+                Do not invent diagnoses, medicines, vitals, or dates. Do not diagnose. If facts are thin, say so in the draft.
                 """;
     }
 
