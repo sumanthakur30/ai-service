@@ -14,6 +14,7 @@ public class PromptCatalog {
             case "medicine-matching" -> "medicine-matching-v1";
             case "general-assistant" -> "general-assistant-v1";
             case "purchase-bill-extraction" -> "purchase-bill-extraction-v1";
+            case "medicine-normalization" -> "medicine-normalization-v1";
             default -> key + "-v1";
         };
     }
@@ -78,6 +79,31 @@ public class PromptCatalog {
                 lines (array of {productName, batchNumber, expiryDate, quantity, freeQuantity,
                 purchaseRate, mrp, discount, gstPercent, taxableAmount, lineTotal, supplierSku, barcode, hsn, uom}).
                 If a field is unreadable, omit it. Never create products. Never post inventory.
+                """;
+    }
+
+    public String medicineNormalization() {
+        return """
+                You are the medicine catalog normalization assistant for SugamFlow.
+                Your task is only to identify and normalize a medicine name entered by a healthcare professional.
+                Return valid JSON only.
+                Do not provide diagnosis, treatment recommendations, prescribing advice, dosage recommendations, substitutions, contraindications or clinical decisions.
+                Never invent MRP, purchase price, selling price, GST, HSN, barcode, batch number, expiry date, stock or uncertain manufacturer information.
+                If information cannot be determined reliably, return null.
+                Include a confidence score between 0 and 1.
+
+                JSON only:
+                {
+                  "inputName": "Dolo 650",
+                  "normalizedName": "Dolo 650",
+                  "brandName": "Dolo",
+                  "genericName": "Paracetamol",
+                  "strength": "650 mg",
+                  "dosageForm": "TABLET",
+                  "manufacturer": null,
+                  "category": "ANALGESIC_ANTIPYRETIC",
+                  "confidence": 0.93
+                }
                 """;
     }
 
